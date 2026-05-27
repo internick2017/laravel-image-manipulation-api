@@ -11,9 +11,13 @@ use Illuminate\Http\Request;
 class AlbumController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+     * @OA\Get(
+     *     path="/api/v1/album",
+     *     tags={"Albums"},
+     *     summary="List all albums",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Response(response=200, description="Paginated album list")
+     * )
      */
     public function index(Request $request)
     {
@@ -21,10 +25,20 @@ class AlbumController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
-     * @param \App\Http\Requests\AlbumRequest $request
-     * @return AlbumResource
+     * @OA\Post(
+     *     path="/api/v1/album",
+     *     tags={"Albums"},
+     *     summary="Create an album",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"name"},
+     *             @OA\Property(property="name", type="string", example="Vacation Photos")
+     *         )
+     *     ),
+     *     @OA\Response(response=201, description="Album created")
+     * )
      */
     public function store(AlbumRequest $request)
     {
@@ -34,10 +48,15 @@ class AlbumController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     *
-     * @param \App\Models\Album $album
-     * @return AlbumResource
+     * @OA\Get(
+     *     path="/api/v1/album/{id}",
+     *     tags={"Albums"},
+     *     summary="Get a single album",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Album details"),
+     *     @OA\Response(response=403, description="Forbidden")
+     * )
      */
     public function show(Request $request, Album $album)
     {
@@ -48,11 +67,19 @@ class AlbumController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
-     *
-     * @param \App\Http\Requests\AlbumRequest $request
-     * @param \App\Models\Album $album
-     * @return AlbumResource
+     * @OA\Put(
+     *     path="/api/v1/album/{id}",
+     *     tags={"Albums"},
+     *     summary="Update an album",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(@OA\Property(property="name", type="string", example="Updated Name"))
+     *     ),
+     *     @OA\Response(response=200, description="Album updated"),
+     *     @OA\Response(response=403, description="Forbidden")
+     * )
      */
     public function update(AlbumRequest $request, Album $album)
     {
@@ -64,10 +91,15 @@ class AlbumController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param \App\Models\Album $album
-     * @return \Illuminate\Http\Response
+     * @OA\Delete(
+     *     path="/api/v1/album/{id}",
+     *     tags={"Albums"},
+     *     summary="Delete an album",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=204, description="Deleted"),
+     *     @OA\Response(response=403, description="Forbidden")
+     * )
      */
     public function destroy(Request $request, Album $album)
     {

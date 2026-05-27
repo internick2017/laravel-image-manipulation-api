@@ -17,18 +17,28 @@ use Intervention\Image\Facades\Image;
 class ImageManipulationController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+     * @OA\Get(
+     *     path="/api/v1/image",
+     *     tags={"Images"},
+     *     summary="List all resized images",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Response(response=200, description="Paginated image list")
+     * )
      */
     public function index(Request $request)
     {
         return ImageManipulationResource::collection(ImageManipulation::where('user_id', $request->user()->id)->paginate());
     }
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+     * @OA\Get(
+     *     path="/api/v1/image/by-album/{album}",
+     *     tags={"Images"},
+     *     summary="List images in an album",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(name="album", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Paginated image list"),
+     *     @OA\Response(response=403, description="Forbidden")
+     * )
      */
     public function getByAlbum(Request $request, Album $album)
     {
@@ -43,10 +53,27 @@ class ImageManipulationController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     *
-     * @param \Illuminate\Http\Request $request
-     * @return \Illuminate\Http\Response
+     * @OA\Post(
+     *     path="/api/v1/image/resize",
+     *     tags={"Images"},
+     *     summary="Resize an image (file upload or URL)",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *             @OA\Schema(
+     *                 required={"image","w"},
+     *                 @OA\Property(property="image", type="string", format="binary", description="Image file OR public URL"),
+     *                 @OA\Property(property="w", type="string", example="200", description="Width in px or % (e.g. '200' or '50%')"),
+     *                 @OA\Property(property="h", type="string", example="150", description="Height in px or % (optional)"),
+     *                 @OA\Property(property="album_id", type="integer", description="Optional album ID")
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(response=200, description="Resized image info with output URL"),
+     *     @OA\Response(response=422, description="Validation error")
+     * )
      */
     public function resize(ResizeImageRequest $request)
     {
@@ -106,10 +133,15 @@ class ImageManipulationController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param \App\Models\ImageManipulation $imageManipulation
-     * @return \Illuminate\Http\Response
+     * @OA\Delete(
+     *     path="/api/v1/image/{image}",
+     *     tags={"Images"},
+     *     summary="Delete an image record",
+     *     security={{"bearerAuth":{}}},
+     *     @OA\Parameter(name="image", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=204, description="Deleted"),
+     *     @OA\Response(response=403, description="Forbidden")
+     * )
      */
     public function destroy(Request $request, ImageManipulation $image)
     {
